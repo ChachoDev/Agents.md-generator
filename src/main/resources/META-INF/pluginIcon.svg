@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 64 64">
+    <rect x="16" y="16" width="32" height="32" rx="6" fill="#1976d2"/>
+    <text x="32" y="41" text-anchor="middle" font-size="22" fill="white" font-family="Arial, Helvetica, sans-serif">AI</text>
+    <g stroke="#1976d2" stroke-width="3">
+        <line x1="32" y1="4" x2="32" y2="16"/>
+        <line x1="32" y1="48" x2="32" y2="60"/>
+        <line x1="4" y1="32" x2="16" y2="32"/>
+        <line x1="48" y1="32" x2="60" y2="32"/>
+    </g>
+</svg>

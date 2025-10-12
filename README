@@ -1,0 +1,75 @@
+# 🐔 AGENTS.md Generator
+
+## English
+
+AGENTS.md Generator is an intelligent plugin for **Android developers** that automatically generates a complete `AGENTS.md` file for your project. It serves as a full architectural and documentation reference.
+
+### Features
+
+- **AI Mode:** Generates customized documentation using **Groq** or **Gemini**. *Requires an API key.*
+- **Template Mode:** Works offline, generating `AGENTS.md` from a predefined template.
+- Covers:
+  - Project architecture and folder structure
+  - Dependency injection, state management, navigation
+  - Testing strategies with MockK or JUnit
+  - Design patterns (Singleton, Factory, Observer, Repository)
+  - UI/UX best practices and accessibility (Compose compatible)
+  - CI/CD, performance, and security guidelines
+  - SOLID, DRY, KISS, YAGNI principles
+
+### Installation
+
+Install via JetBrains Marketplace or download the plugin ZIP and install manually in Android Studio / IntelliJ IDEA.
+
+### Usage
+
+1. Open the **AGENTS.md Generator** tool window in your project.
+2. Fill in your project configuration (DI library, UI type, architecture, etc.).
+3. Choose **AI Mode** or **Template Mode**.
+4. Click **Generate AGENTS.md**. The file will appear in your project root.
+
+### Developer
+
+Víctor M. Cañada Ojeda
+
+### License
+
+📄 Distributed freely for personal use under the **MIT License**.
+
+---
+
+## Español
+
+AGENTS.md Generator es un plugin inteligente para **desarrolladores Android** que genera automáticamente un archivo completo `AGENTS.md` para tu proyecto. Sirve como referencia completa de arquitectura y documentación.
+
+### Funcionalidades
+
+- **Modo IA:** Genera documentación personalizada usando **Groq** o **Gemini**. *Requiere una API key.*
+- **Modo Plantilla:** Funciona sin conexión, generando `AGENTS.md` a partir de una plantilla predefinida.
+- Incluye:
+  - Arquitectura del proyecto y estructura de carpetas
+  - Inyección de dependencias, gestión de estado y navegación
+  - Estrategias de testing con MockK o JUnit
+  - Patrones de diseño (Singleton, Factory, Observer, Repository)
+  - Buenas prácticas de UI/UX y accesibilidad (compatible con Compose)
+  - CI/CD, rendimiento y seguridad
+  - Principios SOLID, DRY, KISS, YAGNI
+
+### Instalación
+
+Instalar desde JetBrains Marketplace o descargar el ZIP del plugin e instalar manualmente en Android Studio / IntelliJ IDEA.
+
+### Uso
+
+1. Abre la ventana de herramientas **AGENTS.md Generator** en tu proyecto.
+2. Completa la configuración del proyecto (librería DI, tipo de UI, arquitectura, etc.).
+3. Elige **Modo IA** o **Modo Plantilla**.
+4. Haz clic en **Generar AGENTS.md**. El archivo aparecerá en la raíz del proyecto.
+
+### Desarrollador
+
+Víctor M. Cañada Ojeda
+
+### Licencia
+
+📄 Distribuido libremente para uso personal bajo la **MIT License**.

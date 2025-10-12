@@ -1,0 +1,51 @@
+<idea-plugin>
+    <id>canada.victor.agentsgenerator</id>
+    <name>AGENTS.md Generator</name>
+    <version>1.0.0</version>
+    <vendor email="victormanuelcanada@gmail.com">Víctor Manuel Cañada Ojeda</vendor>
+
+    <description><![CDATA[
+AGENTS.md Generator is a plugin for Android developers that automatically generates the AGENTS.md file for your project.
+
+Modes:
+- AI Mode: Uses Groq or Gemini APIs (requires API key) to generate detailed documentation.
+- Template Mode: Works offline and generates a structured AGENTS.md from a predefined template.
+
+Generated content includes:
+- Executive summary and architecture overview
+- Dependency injection and data flow explanations
+- Testing strategies with MockK or JUnit
+- SOLID, DRY, KISS, YAGNI guidelines
+- Recommended folder structure and patterns (Hexagonal, Clean, Repository)
+- UI/UX and accessibility best practices
+- CI/CD, performance, and security recommendations
+
+Developer: Víctor M. Cañada Ojeda
+License: Distributed freely for personal use under the MIT License
+]]></description>
+
+    <change-notes><![CDATA[
+- Initial release of AGENTS.md Generator
+- Supports AI generation via Groq or Gemini API
+- Includes offline template mode
+]]></change-notes>
+
+    <depends>com.intellij.modules.lang</depends>
+    <idea-version since-build="251" />
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow anchor="left" factoryClass="canada.victor.agentsgenerator.AgentsGeneratorToolWindow" icon="/icons/agents_icon.svg"
+            id="AgentsGenerator" />
+    </extensions>
+
+    <actions>
+        <action class="canada.victor.agentsgenerator.AgentsGeneratorAction"
+            description="Generates an AGENTS.md file based on the project configuration / Genera un archivo AGENTS.md con la configuración del proyecto."
+            id="canada.victor.agentsgenerator.AgentsGeneratorAction"
+            text="Generate AGENTS.md / Generar AGENTS.md">
+            <add-to-group anchor="last" group-id="ProjectViewPopupMenu" />
+            <add-to-group anchor="last" group-id="EditorPopupMenu" />
+            <add-to-group anchor="last" group-id="ToolsMenu" />
+        </action>
+    </actions>
+</idea-plugin>

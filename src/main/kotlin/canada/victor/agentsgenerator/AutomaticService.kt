@@ -1,53 +1,97 @@
 package canada.victor.agentsgenerator
 
+import canada.victor.agentsgenerator.PromptBuilder.Keys
 import com.intellij.openapi.project.Project
 
 object AutomaticService {
 
-    suspend fun generateAgentsMd(
+    /**
+     * Generates the content for the AGENTS.md file using a professional and complete template.
+     * This is the "No AI" option, which creates the final document directly.
+     */
+    fun generateAgentsMd(
         project: Project,
         answers: Map<String, String>,
-        apiKey: String?,
         technology: String,
         logCallback: ((String) -> Unit)? = null
     ): String {
-        val sb = StringBuilder()
-        sb.append("Language: English\n")
-        sb.append(
-            "Main Stack: " +
-                    "${answers["DI Library (Hilt Koin Dagger Kodein)"]} (DI), " +
-                    "${answers["UI Type (XML Compose)"]} (UI), " +
-                    "${answers["Presentation Pattern (MVP MVI MVVM MVC)"]} (presentation), " +
-                    "${answers["Test Library (Mockito MockK Truth Kotest Robolectric)"]} (tests).\n"
-        )
-        sb.append("Coding conventions: classes in CamelCase, packages in lowercase, constants in SNAKE_CASE, test names using backticks.\n\n")
+        logCallback?.invoke("✅ AutomaticService: Generating AGENTS.md content from an enhanced template.")
 
-        sb.append("1. Executive summary\nThis document defines the architectural decisions, libraries, and coding rules required for the Android project.\n\n")
+        val content = """
+        # 🐔 AGENTS.md - Architecture Guide for $technology
 
-        sb.append("2. Core dependencies\n")
-        sb.append(
-            "DI: ${answers["DI Library (Hilt Koin Dagger Kodein)"]}\n" +
-                    "UI: ${answers["UI Type (XML Compose)"]}\n" +
-                    "Presentation pattern: ${answers["Presentation Pattern (MVP MVI MVVM MVC)"]}\n" +
-                    "Unit tests: ${answers["Test Library (Mockito MockK Truth Kotest Robolectric)"]}\n"
-        )
-        sb.append(
-            "State management / data flow: ${answers["State Management (Jetpack ViewModel LiveData StateFlow ReKotlin)"]}\n" +
-                    "Navigation: ${answers["Navigation Library (Jetpack Navigation Component Navigation Compose)"]}\n"
-        )
-        val dataArch =
-            answers["Data Architecture (Clean Architecture Hexagonal Architecture Repository Pattern)"]
-        if (!dataArch.isNullOrBlank() && dataArch.lowercase() != "none") {
-            sb.append("Data architecture: $dataArch\n")
+        This document is the source of truth for architectural decisions, libraries, and coding conventions for this project. Its goal is to ensure code consistency, quality, and maintainability.
+
+        ---
+
+        ## 🏛️ Core Philosophy and Principles
+
+        We adhere to proven software engineering principles to guide our development:
+
+        - **SOLID:** Our design aims for single responsibility, extensibility, and dependency inversion to create robust and decoupled software.
+        - **KISS (Keep It Simple, Stupid):** We prioritize simple and clear solutions, avoiding unnecessary complexity.
+        - **YAGNI (You Ain't Gonna Need It):** We do not implement features that are not strictly necessary, preventing over-engineering.
+        - **DRY (Don't Repeat Yourself):** We abstract and reuse logic to avoid code duplication.
+
+        ---
+
+        ## 🏗️ General Architecture: ${answers[Keys.DATA_ARCHITECTURE]}
+
+        The project follows a layered architecture to separate concerns, improve testability, and maintain a unidirectional data flow.
+
+        - **Presentation Layer (UI):** Responsible for displaying data on the screen and handling user interaction. It contains Views (${answers[Keys.UI_TYPE]}) and presentation logic (${answers[Keys.PRESENTATION_PATTERN]}).
+        - **Domain Layer (Optional but Recommended):** Contains the core business logic and domain rules (UseCases/Interactors). It is framework-independent.
+        - **Data Layer:** Manages the data origin (remote API, local database) through the Repository pattern. It abstracts the complexity of data retrieval.
+
+        ---
+
+        ## 🛠️ Core Technology Stack
+
+        - **User Interface (UI):** ${answers[Keys.UI_TYPE]}
+        - **Presentation Pattern:** ${answers[Keys.PRESENTATION_PATTERN]}
+        - **Dependency Injection (DI):** ${answers[Keys.DI_LIBRARY]}
+        - **Unit Testing Library:** ${answers[Keys.TEST_LIBRARY]}
+        - **State Management:** ${answers[Keys.STATE_MANAGEMENT]}
+        - **Navigation:** ${answers[Keys.NAVIGATION_LIBRARY]}
+        - **Gradle Scripts:** ${answers[Keys.GRADLE_TYPE]}
+
+        ---
+
+        ## ✅ Testing Strategy
+
+        Testing is crucial to ensure quality. Our strategy is divided into:
+
+        - **Unit Tests:** Are performed with **${answers[Keys.TEST_LIBRARY]}** to validate logic in the Domain and Data layers (UseCases, Repositories) and in the Presentation logic (ViewModels/Presenters).
+        - **Integration Tests:** Verify the interaction between different components (e.g., ViewModel with Repository).
+        - **UI Tests (End-to-End):** Use Espresso or the Compose testing framework to simulate user interaction and validate complete flows.
+
+        ---
+
+        ## 🌿 Version Control (Git)
+
+        We follow a simplified workflow based on **GitFlow**:
+
+        - **`main`:** Contains stable production code. Merges only from `develop` when releasing a new version.
+        - **`develop`:** Is the main development branch. It contains the latest integrated features.
+        - **`feature/feature-name`:** Each new feature is developed in its own branch, which is created from `develop` and merged back into it via a Pull Request.
+        - **`fix/fix-name`:** For hotfixes on `main`.
+
+        """.trimIndent()
+
+        val additionalInfo = answers[Keys.ADDITIONAL_INFO]
+        val finalContent = if (!additionalInfo.isNullOrBlank()) {
+            content + """
+
+            ---
+
+            ## 📝 Additional Information
+
+            ${additionalInfo}
+            """.trimIndent()
+        } else {
+            content
         }
-        sb.append("Gradle files: ${answers["Gradle Type (Groovy DSL Kotlin DSL)"]}\n\n")
 
-        sb.append("3. Unit testing guidelines\n- @Before fun setup() and @After fun teardown() methods\n- Test functions using backticks\n\n")
-
-        sb.append("4. Coding standards and best practices\n- SOLID, YAGNI, DRY, KISS\n- Use if for different API levels\n- Always use the latest stable library versions\n- Good Git practices\n")
-        sb.append("- Always consult official Android documentation, Compose guides, or library docs.\n")
-
-        logCallback?.invoke("✅ AutomaticService: AGENTS.md content generated successfully.")
-        return sb.toString()
+        return finalContent
     }
 }

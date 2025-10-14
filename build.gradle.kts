@@ -3,11 +3,11 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     kotlin("jvm") version "2.0.20"
     id("org.jetbrains.intellij") version "1.17.4"
-    kotlin("plugin.serialization") version "1.9.0"
+    kotlin("plugin.serialization") version "2.0.20"
 }
 
-group = "com.tuempresa.agents"
-version = "1.0.0"
+group = "canada.victor.agents"
+version = "1.0.1"
 
 repositories {
     mavenCentral()
@@ -46,5 +46,5 @@ intellij {
     type.set("AI")
 }
 dependencies {
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0") // Última versión estable
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.1")
 }

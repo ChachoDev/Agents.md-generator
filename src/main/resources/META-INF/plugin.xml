@@ -5,29 +5,58 @@
     <vendor email="victormanuelcanada@gmail.com">Víctor Manuel Cañada Ojeda</vendor>
 
     <description><![CDATA[
-AGENTS.md Generator is a plugin for Android developers that automatically generates the AGENTS.md file for your project.
+AGENTS.md Generator is an intelligent plugin for **Android developers** that serves as a multi-tool to enhance productivity, offering automated documentation and commit generation.
 
-Modes:
-- AI Mode: Uses Groq or Gemini APIs (requires API key) to generate detailed documentation.
-- Template Mode: Works offline and generates a structured AGENTS.md from a predefined template.
+<br>
+<h2># 🐔 AGENTS.md Generator</h2>
+<h3>Features</h3>
+The tool window is now organized into **multiple tabs**:
 
-Generated content includes:
-- Executive summary and architecture overview
-- Dependency injection and data flow explanations
-- Testing strategies with MockK or JUnit
-- SOLID, DRY, KISS, YAGNI guidelines
-- Recommended folder structure and patterns (Hexagonal, Clean, Repository)
-- UI/UX and accessibility best practices
-- CI/CD, performance, and security recommendations
+<h4>1. AGENTS.md Generation (Documentation Tab)</h4>
+<ul>
+    <li><b>AI Mode:</b> Generates customized documentation using <b>Groq</b> or <b>Gemini</b>. <i>Requires an API key.</i></li>
+    <li><b>Template Mode:</b> Works offline, generating <code>AGENTS.md</code> from a predefined template.</li>
+    <li>Covers: Project architecture, DI, state management, testing, design patterns, UI/UX best practices, CI/CD, and SOLID/DRY/KISS/YAGNI principles.</li>
+</ul>
 
+<h4>2. Commit Generation Tool (Commits Tab)</h4>
+<ul>
+    <li><b>Intelligent Commit Messages:</b> Generates concise Git commit messages based on <b>selected modified files</b> using <b>Groq</b> or <b>Gemini</b>.</li>
+    <li><b>Manual Override:</b> Allows manual drafting of the commit message.</li>
+    <li><b>Flexible Prefixing:</b> Automatically applies a custom prefix to the final commit message:
+        <ul>
+            <li>Prefix extraction from the current branch name using a configurable <b>regular expression (regex)</b>.</li>
+            <li>Optional addition of a <b>custom text prefix</b>.</li>
+        </ul>
+    </li>
+</ul>
+
+<h4>3. General Settings (Settings Tab)</h4>
+<ul>
+    <li><b>API Key Management:</b> Centralized location to configure and persist API keys for <b>Groq</b> and <b>Gemini</b>.</li>
+    <li><b>Commit Prefix Configuration:</b> Define the regex pattern and custom text for commit prefixes.</li>
+</ul>
+
+<br>
+<h3>Usage</h3>
+<ol>
+    <li>Open the <b>AGENTS.md Generator</b> tool window (left sidebar).</li>
+    <li>Go to the <b>Settings</b> tab to configure your <b>Groq</b> or <b>Gemini API keys</b> and commit prefix rules.</li>
+    <li>To generate documentation: Go to the <b>AGENTS.md Generation</b> tab, fill in the project configuration, and click <b>Generate AGENTS.md</b>.</li>
+    <li>To generate a commit: Go to the <b>Commits</b> tab, select the files to include, and click <b>Generate message</b> (via AI) or draft it manually, then click <b>Commit</b>.</li>
+</ol>
+
+<br>
 Developer: Víctor M. Cañada Ojeda
 License: Distributed freely for personal use under the MIT License
 ]]></description>
 
     <change-notes><![CDATA[
-- Initial release of AGENTS.md Generator
-- Supports AI generation via Groq or Gemini API
-- Includes offline template mode
+- Initial release of AGENTS.md Generator (Version 1.0.0).
+- **NEW:** Added a multi-tab tool window interface.
+- **NEW:** Integrated the **Intelligent Commit Generation Tool** (using Groq/Gemini).
+- Supports AGENTS.md generation via Groq or Gemini API or a default offline template.
+- Centralized **Settings tab** for API key and commit prefix configuration.
 ]]></change-notes>
 
     <depends>com.intellij.modules.lang</depends>

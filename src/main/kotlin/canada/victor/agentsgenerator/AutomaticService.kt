@@ -79,6 +79,7 @@ object AutomaticService {
         """.trimIndent()
 
         val additionalInfo = answers[Keys.ADDITIONAL_INFO]
+        // Check if there is additional information to append
         val finalContent = if (!additionalInfo.isNullOrBlank()) {
             content + """
 

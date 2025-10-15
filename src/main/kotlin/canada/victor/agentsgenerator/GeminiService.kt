@@ -61,7 +61,9 @@ object GeminiService {
         }
     }
 
-    // --- Función principal (suspend) ---
+    /**
+     * Main suspend function to generate the AGENTS.md file content.
+     */
     suspend fun generateAgentsMd(
         project: Project,
         answers: Map<String, String>,
@@ -96,7 +98,9 @@ object GeminiService {
         }
     }
 
-    // --- Llamada suspend a la API ---
+    /**
+     * Suspend call to the Gemini API to fetch content based on the prompt.
+     */
     private suspend fun callGeminiApi(
         prompt: String,
         apiKey: String,
@@ -138,12 +142,15 @@ object GeminiService {
         LOG.info("⬅️ Gemini JSON response:\n$responseText")
         logCallback?.invoke("⬅️ Gemini JSON response:\n$responseText")
 
+        // Parse the JSON response structure to extract the text content
         val response = json.decodeFromString(GeminiResponse.serializer(), responseText)
         response.candidates.firstOrNull()?.content?.parts?.joinToString("") { it.text }
             ?: "Error: empty response"
     }
 
-    // --- Guardado en archivo ---
+    /**
+     * Writes the generated Markdown content to AGENTS.md in the project root.
+     */
     private fun writeToFile(
         project: Project,
         content: String,
@@ -156,5 +163,30 @@ object GeminiService {
             Messages.showInfoMessage(project, FILE_SAVED, SUCCESS_TITLE)
             logCallback?.invoke(FILE_SAVED)
         }
+    }
+
+    /**
+     * Function to generate a concise Git commit message based on modified files.
+     */
+    suspend fun generateCommitMessageFromFiles(
+        project: Project,
+        apiKey: String,
+        files: List<String>
+    ): String = withContext(Dispatchers.IO) {
+        val prompt = buildString {
+            appendLine("You are an expert Android developer skilled in writing clear and professional Git commit messages.")
+            appendLine("Analyze the following modified files and generate a concise, high-quality commit message in English, following the Conventional Commits format when appropriate.")
+            appendLine("The commit message must not exceed 100 words.")
+            appendLine("\nModified files:")
+            files.forEach { appendLine("- $it") }
+        }
+
+        // The system instruction for commit generation is implicitly handled by the API call,
+        // but we can log the internal process here for clarity if needed.
+        val response = callGeminiApi(prompt, apiKey) { log ->
+            project.basePath?.let { println("🔹 Gemini log: $log") }
+        }
+
+        return@withContext response.trim()
     }
 }

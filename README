@@ -2,20 +2,30 @@
 
 ## English
 
-AGENTS.md Generator is an intelligent plugin for **Android developers** that automatically generates a complete `AGENTS.md` file for your project. It serves as a full architectural and documentation reference.
+AGENTS.md Generator is an intelligent plugin for **Android developers** that serves as a multi-tool to enhance productivity, offering automated documentation and commit generation.
 
 ### Features
 
-- **AI Mode:** Generates customized documentation using **Groq** or **Gemini**. *Requires an API key.*
-- **Template Mode:** Works offline, generating `AGENTS.md` from a predefined template.
-- Covers:
-  - Project architecture and folder structure
-  - Dependency injection, state management, navigation
-  - Testing strategies with MockK or JUnit
-  - Design patterns (Singleton, Factory, Observer, Repository)
-  - UI/UX best practices and accessibility (Compose compatible)
-  - CI/CD, performance, and security guidelines
-  - SOLID, DRY, KISS, YAGNI principles
+The tool window is now organized into **multiple tabs**:
+
+#### 1. AGENTS.md Generation (Documentation Tab)
+
+* **AI Mode:** Generates customized documentation using **Groq** or **Gemini**. *Requires an API key.*
+* **Template Mode:** Works offline, generating `AGENTS.md` from a predefined template.
+* Covers: Project architecture, DI, state management, testing, design patterns, UI/UX best practices, CI/CD, and SOLID/DRY/KISS/YAGNI principles.
+
+#### 2. Commit Generation Tool (Commits Tab)
+
+* **Intelligent Commit Messages:** Generates concise Git commit messages based on **selected modified files** using **Groq** or **Gemini**.
+* **Manual Override:** Allows manual drafting of the commit message.
+* **Flexible Prefixing:** Automatically applies a custom prefix to the final commit message:
+    * Prefix extraction from the current branch name using a configurable **regular expression (regex)**.
+    * Optional addition of a **custom text prefix**.
+
+#### 3. General Settings (Settings Tab)
+
+* **API Key Management:** Centralized location to configure and persist API keys for **Groq** and **Gemini**.
+* **Commit Prefix Configuration:** Define the regex pattern and custom text for commit prefixes.
 
 ### Installation
 
@@ -23,10 +33,10 @@ Install via JetBrains Marketplace or download the plugin ZIP and install manuall
 
 ### Usage
 
-1. Open the **AGENTS.md Generator** tool window in your project.
-2. Fill in your project configuration (DI library, UI type, architecture, etc.).
-3. Choose **AI Mode** or **Template Mode**.
-4. Click **Generate AGENTS.md**. The file will appear in your project root.
+1.  Open the **AGENTS.md Generator** tool window (which now includes multiple tabs).
+2.  Go to the **Settings** tab to configure your **Groq** or **Gemini API keys** and commit prefix rules.
+3.  To generate documentation: Go to the **AGENTS.md Generation** tab, fill in the project configuration, and click **Generate AGENTS.md**.
+4.  To generate a commit: Go to the **Commits** tab, select the files to include, and click **Generate message** (via AI) or draft it manually, then click **Commit**.
 
 ### Developer
 
@@ -35,41 +45,3 @@ Víctor M. Cañada Ojeda
 ### License
 
 📄 Distributed freely for personal use under the **MIT License**.
-
----
-
-## Español
-
-AGENTS.md Generator es un plugin inteligente para **desarrolladores Android** que genera automáticamente un archivo completo `AGENTS.md` para tu proyecto. Sirve como referencia completa de arquitectura y documentación.
-
-### Funcionalidades
-
-- **Modo IA:** Genera documentación personalizada usando **Groq** o **Gemini**. *Requiere una API key.*
-- **Modo Plantilla:** Funciona sin conexión, generando `AGENTS.md` a partir de una plantilla predefinida.
-- Incluye:
-  - Arquitectura del proyecto y estructura de carpetas
-  - Inyección de dependencias, gestión de estado y navegación
-  - Estrategias de testing con MockK o JUnit
-  - Patrones de diseño (Singleton, Factory, Observer, Repository)
-  - Buenas prácticas de UI/UX y accesibilidad (compatible con Compose)
-  - CI/CD, rendimiento y seguridad
-  - Principios SOLID, DRY, KISS, YAGNI
-
-### Instalación
-
-Instalar desde JetBrains Marketplace o descargar el ZIP del plugin e instalar manualmente en Android Studio / IntelliJ IDEA.
-
-### Uso
-
-1. Abre la ventana de herramientas **AGENTS.md Generator** en tu proyecto.
-2. Completa la configuración del proyecto (librería DI, tipo de UI, arquitectura, etc.).
-3. Elige **Modo IA** o **Modo Plantilla**.
-4. Haz clic en **Generar AGENTS.md**. El archivo aparecerá en la raíz del proyecto.
-
-### Desarrollador
-
-Víctor M. Cañada Ojeda
-
-### Licencia
-
-📄 Distribuido libremente para uso personal bajo la **MIT License**.

@@ -46,7 +46,20 @@ object GroqService {
     @Serializable
     data class GroqResponse(val choices: List<Choice>)
 
-    // --- Función principal suspend ---
+    /**
+     * Utility function to obfuscate the API key for logging purposes.
+     */
+    private fun obfuscateApiKey(key: String): String {
+        return if (key.length > 8) {
+            "${key.substring(0, 4)}...${key.substring(key.length - 4)}"
+        } else {
+            "***"
+        }
+    }
+
+    /**
+     * Main suspend function to generate the AGENTS.md file content.
+     */
     suspend fun generateAgentsMd(
         project: Project,
         answers: Map<String, String>,
@@ -71,17 +84,44 @@ object GroqService {
         } catch (e: Exception) {
             LOG.error("❌ Error generating AGENTS.md: ${e.message}", e)
             withContext(Dispatchers.Main) {
-                Messages.showErrorDialog(
-                    project,
-                    "Error generating AGENTS.md: ${e.message}",
-                    "Error"
-                )
+                Messages.showErrorDialog(project, "Error generating AGENTS.md: ${e.message}", "Error")
             }
             throw e
         }
     }
 
-    // --- Llamada suspend a la API de Groq ---
+    /**
+     * Function to generate a concise Git commit message based on modified files.
+     */
+    suspend fun generateCommitMessageFromFiles(
+        project: Project,
+        apiKey: String,
+        files: List<String>
+    ): String = withContext(Dispatchers.IO) {
+        try {
+            val prompt = "Generate a concise Git commit message based on the following files:\n" +
+                    files.joinToString(separator = "\n") { "- $it" } +
+                    "\nUse imperative tense and clear description. Only return the commit message."
+
+            LOG.info("$PROMPT_SENT$prompt")
+
+            val response = callGroqApi(prompt, apiKey)
+
+            LOG.info("$RESPONSE_RECEIVED$response")
+
+            response
+        } catch (e: Exception) {
+            LOG.error("❌ Error generating commit message: ${e.message}", e)
+            withContext(Dispatchers.Main) {
+                Messages.showErrorDialog(project, "Error generating commit message: ${e.message}", "Error")
+            }
+            throw e
+        }
+    }
+
+    /**
+     * Suspend call to the Groq API to fetch content based on the prompt.
+     */
     private suspend fun callGroqApi(
         prompt: String,
         apiKey: String,
@@ -92,6 +132,7 @@ object GroqService {
             requestMethod = "POST"
             doOutput = true
             setRequestProperty("Content-Type", "application/json")
+            // Pass the API key in the Authorization header.
             setRequestProperty("Authorization", "Bearer $apiKey")
         }
 
@@ -100,7 +141,7 @@ object GroqService {
             messages = listOf(
                 Message(
                     "system",
-                    "You are an expert assistant in Android development and architectural documentation. Produce only Markdown content for AGENTS.md."
+                    "You are an expert assistant in Android development and architectural documentation. Produce only Markdown content or concise Git commit messages depending on the prompt."
                 ),
                 Message("user", prompt)
             )
@@ -117,7 +158,10 @@ object GroqService {
         val responseCode = connection.responseCode
         if (responseCode != HttpURLConnection.HTTP_OK) {
             val errorMsg = connection.errorStream?.bufferedReader()?.use { it.readText() }
+            val obfuscatedKey = obfuscateApiKey(apiKey)
+
             val fullError = "$API_ERROR ($responseCode): ${errorMsg ?: "No details"}"
+
             LOG.error(fullError)
             logCallback?.invoke("❌ $fullError")
             throw Exception(fullError)
@@ -131,7 +175,9 @@ object GroqService {
         response.choices.firstOrNull()?.message?.content ?: "Error: empty response"
     }
 
-    // --- Escritura segura del archivo ---
+    /**
+     * Writes the generated Markdown content to AGENTS.md in the project root.
+     */
     private fun writeToFile(
         project: Project,
         content: String,

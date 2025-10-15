@@ -15,6 +15,7 @@ object PromptBuilder {
     }
 
     fun build(answers: Map<String, String>, technology: String): String {
+        // Build a detailed prompt based on user's answers for the AI model to generate AGENTS.md.
         return """
         🐔🐔 AGENTS.md Generator 🐔🐔
 

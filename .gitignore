@@ -1,34 +1,56 @@
-# Gradle files
+# ========================
+# Gradle
+# ========================
 .gradle/
 build/
 out/
-*/build/
+**/build/
+**/out/
 
+# ⚠️ No ignores el Gradle Wrapper
+!gradlew
+!gradlew.bat
+!gradle/wrapper/
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+# ========================
 # IntelliJ / Android Studio
+# ========================
+.idea/
 *.iml
 *.ipr
 *.iws
-.idea/
 
+# ========================
 # Logs
+# ========================
 *.log
 
-# OS generated
+# ========================
+# Archivos generados por el SO
+# ========================
 .DS_Store
 Thumbs.db
 
-# Generated plugin artifacts
+# ========================
+# Artefactos del plugin (buildPlugin genera .zip)
+# ========================
 *.zip
-*.jar
 
-# Temporary files
+# ========================
+# Archivos temporales
+# ========================
 *.tmp
 *.swp
 *.bak
 
-# Ignore AGENTS.md
-AGENTS.md
-
-# Optional: ignore local config
+# ========================
+# Configuración local opcional (no compartir)
+# ========================
 local.properties
 
+# ========================
+# Archivos específicos del proyecto
+# ========================
+AGENTS.md

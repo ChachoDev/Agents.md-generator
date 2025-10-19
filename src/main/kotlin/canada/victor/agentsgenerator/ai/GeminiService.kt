@@ -1,5 +1,6 @@
-package canada.victor.agentsgenerator
+package canada.victor.agentsgenerator.ai
 
+import canada.victor.agentsgenerator.md.PromptBuilder
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
@@ -25,14 +26,13 @@ object GeminiService {
 
     private const val PROMPT_SENT = "➡️ Prompt sent to Gemini:\n"
     private const val RESPONSE_RECEIVED = "⬅️ Response received from Gemini:\n"
-    private const val FILE_SAVED = "✅ AGENTS.md successfully generated in the project root."
+    private const val FILE_SAVED_MESSAGE = "AGENTS.md successfully generated in the project root."
     private const val SUCCESS_TITLE = "Success"
     private const val JSON_REQUEST = "➡️ JSON request to Gemini:\n"
-    private const val API_ERROR = "Gemini API error"
     private const val SYSTEM_INSTRUCTION_TEXT =
-        "You are an expert assistant in Android development and architectural documentation. Your response must be purely the Markdown content for the AGENTS.md file, without any conversational preamble or surrounding JSON structure."
+        "You are an expert assistant in Android development and architectural documentation. Your response must be purely the Markdown content for the AGENTS.md file, without any conversational preamble or surrounding JSON structure. For commit message generation, provide only the final commit message text."
 
-    // --- Data Classes ---
+    // --- Data Classes for API interaction ---
     @Serializable
     data class Part(val text: String)
 
@@ -61,7 +61,9 @@ object GeminiService {
         }
     }
 
-    // --- Función principal (suspend) ---
+    /**
+     * Main suspend function to generate the AGENTS.md file content.
+     */
     suspend fun generateAgentsMd(
         project: Project,
         answers: Map<String, String>,
@@ -89,14 +91,49 @@ object GeminiService {
                 Messages.showErrorDialog(
                     project,
                     "Error generating AGENTS.md: ${e.message}",
-                    "Error"
+                    "Generation Error"
                 )
             }
             throw e
         }
     }
 
-    // --- Llamada suspend a la API ---
+    /**
+     * Function to generate a concise Git commit message based on file diffs.
+     * @param files Contains a single element: the detailed prompt with all diffs.
+     */
+    suspend fun generateCommitMessageFromFiles(
+        project: Project,
+        apiKey: String,
+        files: List<String>
+    ): String = withContext(Dispatchers.IO) {
+        try {
+            // The prompt already comes pre-formatted with instructions and diffs.
+            val diffPrompt =
+                files.firstOrNull() ?: throw IllegalArgumentException("Diff prompt is empty.")
+
+            LOG.info("$PROMPT_SENT$diffPrompt")
+
+            val response = callGeminiApi(diffPrompt, apiKey)
+
+            LOG.info("$RESPONSE_RECEIVED$response")
+            return@withContext response.trim()
+        } catch (e: Exception) {
+            LOG.error("❌ Error generating commit message: ${e.message}", e)
+            withContext(Dispatchers.Main) {
+                Messages.showErrorDialog(
+                    project,
+                    "Error generating commit message: ${e.message}",
+                    "Commit Message Error"
+                )
+            }
+            throw e
+        }
+    }
+
+    /**
+     * Suspend call to the Gemini API to fetch content based on the prompt.
+     */
     private suspend fun callGeminiApi(
         prompt: String,
         apiKey: String,
@@ -109,6 +146,7 @@ object GeminiService {
             setRequestProperty("Content-Type", "application/json")
         }
 
+        // Use the general system instruction for the AI's role.
         val systemInstruction = SystemInstruction(parts = listOf(Part(SYSTEM_INSTRUCTION_TEXT)))
         val userMessage = Message(role = "user", parts = listOf(Part(prompt)))
         val request = GeminiRequest(
@@ -128,22 +166,25 @@ object GeminiService {
         val responseCode = connection.responseCode
         if (responseCode != HttpURLConnection.HTTP_OK) {
             val errorMsg = connection.errorStream?.bufferedReader()?.use { it.readText() }
-            val fullError = "$API_ERROR ($responseCode): ${errorMsg ?: "No details"}"
-            LOG.error(fullError)
-            logCallback?.invoke("❌ $fullError")
-            throw Exception(fullError)
+            val apiError = "Gemini API error ($responseCode): ${errorMsg ?: "No details"}"
+            LOG.error(apiError)
+            logCallback?.invoke("❌ $apiError")
+            throw Exception(apiError)
         }
 
         val responseText = connection.inputStream.bufferedReader().use { it.readText() }
         LOG.info("⬅️ Gemini JSON response:\n$responseText")
         logCallback?.invoke("⬅️ Gemini JSON response:\n$responseText")
 
+        // Parse the JSON response structure to extract the text content
         val response = json.decodeFromString(GeminiResponse.serializer(), responseText)
         response.candidates.firstOrNull()?.content?.parts?.joinToString("") { it.text }
             ?: "Error: empty response"
     }
 
-    // --- Guardado en archivo ---
+    /**
+     * Writes the generated Markdown content to AGENTS.md in the project root.
+     */
     private fun writeToFile(
         project: Project,
         content: String,
@@ -153,8 +194,8 @@ object GeminiService {
         file.writeText(content)
 
         UIUtil.invokeLaterIfNeeded {
-            Messages.showInfoMessage(project, FILE_SAVED, SUCCESS_TITLE)
-            logCallback?.invoke(FILE_SAVED)
+            Messages.showInfoMessage(project, FILE_SAVED_MESSAGE, SUCCESS_TITLE)
+            logCallback?.invoke("✅ $FILE_SAVED_MESSAGE")
         }
     }
 }

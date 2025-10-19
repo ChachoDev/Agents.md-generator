@@ -1,6 +1,6 @@
-package canada.victor.agentsgenerator
+package canada.victor.agentsgenerator.git
 
-import canada.victor.agentsgenerator.PromptBuilder.Keys
+import canada.victor.agentsgenerator.md.PromptBuilder
 import com.intellij.openapi.project.Project
 
 object AutomaticService {
@@ -35,11 +35,11 @@ object AutomaticService {
 
         ---
 
-        ## 🏗️ General Architecture: ${answers[Keys.DATA_ARCHITECTURE]}
+        ## 🏗️ General Architecture: ${answers[PromptBuilder.Keys.DATA_ARCHITECTURE]}
 
         The project follows a layered architecture to separate concerns, improve testability, and maintain a unidirectional data flow.
 
-        - **Presentation Layer (UI):** Responsible for displaying data on the screen and handling user interaction. It contains Views (${answers[Keys.UI_TYPE]}) and presentation logic (${answers[Keys.PRESENTATION_PATTERN]}).
+        - **Presentation Layer (UI):** Responsible for displaying data on the screen and handling user interaction. It contains Views (${answers[PromptBuilder.Keys.UI_TYPE]}) and presentation logic (${answers[PromptBuilder.Keys.PRESENTATION_PATTERN]}).
         - **Domain Layer (Optional but Recommended):** Contains the core business logic and domain rules (UseCases/Interactors). It is framework-independent.
         - **Data Layer:** Manages the data origin (remote API, local database) through the Repository pattern. It abstracts the complexity of data retrieval.
 
@@ -47,13 +47,13 @@ object AutomaticService {
 
         ## 🛠️ Core Technology Stack
 
-        - **User Interface (UI):** ${answers[Keys.UI_TYPE]}
-        - **Presentation Pattern:** ${answers[Keys.PRESENTATION_PATTERN]}
-        - **Dependency Injection (DI):** ${answers[Keys.DI_LIBRARY]}
-        - **Unit Testing Library:** ${answers[Keys.TEST_LIBRARY]}
-        - **State Management:** ${answers[Keys.STATE_MANAGEMENT]}
-        - **Navigation:** ${answers[Keys.NAVIGATION_LIBRARY]}
-        - **Gradle Scripts:** ${answers[Keys.GRADLE_TYPE]}
+        - **User Interface (UI):** ${answers[PromptBuilder.Keys.UI_TYPE]}
+        - **Presentation Pattern:** ${answers[PromptBuilder.Keys.PRESENTATION_PATTERN]}
+        - **Dependency Injection (DI):** ${answers[PromptBuilder.Keys.DI_LIBRARY]}
+        - **Unit Testing Library:** ${answers[PromptBuilder.Keys.TEST_LIBRARY]}
+        - **State Management:** ${answers[PromptBuilder.Keys.STATE_MANAGEMENT]}
+        - **Navigation:** ${answers[PromptBuilder.Keys.NAVIGATION_LIBRARY]}
+        - **Gradle Scripts:** ${answers[PromptBuilder.Keys.GRADLE_TYPE]}
 
         ---
 
@@ -61,7 +61,7 @@ object AutomaticService {
 
         Testing is crucial to ensure quality. Our strategy is divided into:
 
-        - **Unit Tests:** Are performed with **${answers[Keys.TEST_LIBRARY]}** to validate logic in the Domain and Data layers (UseCases, Repositories) and in the Presentation logic (ViewModels/Presenters).
+        - **Unit Tests:** Are performed with **${answers[PromptBuilder.Keys.TEST_LIBRARY]}** to validate logic in the Domain and Data layers (UseCases, Repositories) and in the Presentation logic (ViewModels/Presenters).
         - **Integration Tests:** Verify the interaction between different components (e.g., ViewModel with Repository).
         - **UI Tests (End-to-End):** Use Espresso or the Compose testing framework to simulate user interaction and validate complete flows.
 
@@ -78,7 +78,8 @@ object AutomaticService {
 
         """.trimIndent()
 
-        val additionalInfo = answers[Keys.ADDITIONAL_INFO]
+        val additionalInfo = answers[PromptBuilder.Keys.ADDITIONAL_INFO]
+        // Check if there is additional information to append
         val finalContent = if (!additionalInfo.isNullOrBlank()) {
             content + """
 

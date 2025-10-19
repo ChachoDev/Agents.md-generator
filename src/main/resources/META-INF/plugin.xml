@@ -1,48 +1,95 @@
 <idea-plugin>
     <id>canada.victor.agentsgenerator</id>
-    <name>AGENTS.md Generator</name>
-    <version>1.0.0</version>
-    <vendor email="victormanuelcanada@gmail.com">Víctor Manuel Cañada Ojeda</vendor>
+    <name>Android AI Context</name>
+    <version>1.1.0</version>
+    <vendor email="victormanuelcanadaojeda@gmail.com">Víctor Manuel Cañada Ojeda</vendor>
 
     <description><![CDATA[
-AGENTS.md Generator is a plugin for Android developers that automatically generates the AGENTS.md file for your project.
+Android AI Context is an intelligent multi-tool plugin for **Android developers** that enhances productivity by providing deep code analysis and automated documentation/commit generation.
 
-Modes:
-- AI Mode: Uses Groq or Gemini APIs (requires API key) to generate detailed documentation.
-- Template Mode: Works offline and generates a structured AGENTS.md from a predefined template.
+<br>
+<h2># 🚀 Android AI Context</h2>
+<h3>Features</h3>
+The tool window is now organized into **multiple tabs**:
 
-Generated content includes:
-- Executive summary and architecture overview
-- Dependency injection and data flow explanations
-- Testing strategies with MockK or JUnit
-- SOLID, DRY, KISS, YAGNI guidelines
-- Recommended folder structure and patterns (Hexagonal, Clean, Repository)
-- UI/UX and accessibility best practices
-- CI/CD, performance, and security recommendations
+<h4>1. Gemini Context Analysis (New Core Feature)</h4>
+<ul>
+    <li><b>CLI Powered Analysis:</b> Analyzes the project's architecture, technologies, and modular structure using the **Gemini CLI**.</li>
+    <li><b>Documentation Generation:</b> Automatically generates the technical documentation files: <code>AGENTS.md</code>, <code>TECH_STACK.md</code>, and <code>.aiexclude</code> based on the CLI's analysis output.</li>
+    <li>This tab simplifies the process, eliminating the need for manual API key configuration for deep code structure analysis.</li>
+</ul>
 
+<h4>2. AGENTS.md Generation (API/Template Tab)</h4>
+<ul>
+    <li><b>AI API Mode:</b> Generates customized documentation using the **Groq** or **Gemini API Key**. <i>Requires an API key.</i></li>
+    <li><b>Template Mode:</b> Works offline, generating <code>AGENTS.md</code> from a predefined template.</li>
+    <li>Covers: Project architecture, DI, state management, testing, design patterns, and principles (SOLID/DRY/KISS/YAGNI).</li>
+</ul>
+
+<h4>3. Commit Generation Tool (Commits Tab)</h4>
+<ul>
+    <li><b>Intelligent Commit Messages:</b> Generates concise Git commit messages based on **selected modified files** using **Groq** or **Gemini**.</li>
+    <li><b>Flexible Prefixing:</b> Automatically applies a custom prefix to the final commit message based on configurable branch regex.</li>
+</ul>
+
+<h4>4. General Settings (Settings Tab)</h4>
+<ul>
+    <li><b>API Key Management:</b> Centralized location to configure and persist API keys for **Groq** and **Gemini API**.</li>
+    <li><b>Commit Prefix Configuration:</b> Define the regex pattern and custom text for commit prefixes.</li>
+    <li><b>MCP Token Management:</b> Securely store your access tokens for **GitHub, GitLab, and Jira**.</li>
+</ul>
+
+<h4>5. MCP (Model Context Protocol) Integration</h4>
+<ul>
+    <li><b>Connect Your Tools:</b> Links the AI directly to your development tools like **GitHub, GitLab, and Jira**.</li>
+    <li><b>Automatic Configuration:</b> After you save your tokens in the Settings tab, the plugin automatically generates the <code>.gemini/settings.json</code> file during analysis.</li>
+    <li><b>Real-Time Context:</b> This gives the Gemini CLI real-time context on your project's issues, pull requests, and merge requests.</li>
+</ul>
+
+<br>
+<h3>Usage</h3>
+<ol>
+    <li>Open the <b>Android AI Context</b> tool window (left sidebar).</li>
+    <li>Go to the **Settings** tab to configure your **Groq** or **Gemini API keys** if you plan to use API-based features.</li>
+    <li>To analyze the project and generate core documentation: Use the **Gemini Context Analysis** tab, verify the target folder, and click <b>Start Analysis</b>.</li>
+    <li>To generate a commit: Go to the <b>Commits</b> tab, select the files to include, and click <b>Generate message</b>.</li>
+    <li>To use MCP, first add your tokens in the **Settings** tab. Then, you can run commands like these in your terminal from the project's root directory:
+        <ul>
+            <li><b>GitHub:</b> <code>gemini "Summarize the changes in this PR @github:owner/repo#123"</code></li>
+            <li><b>Jira:</b> <code>gemini "What is the status of ticket @jira:PROJ-789?"</code></li>
+            <li><b>GitLab:</b> <code>gemini "Explain the purpose of this merge request @gitlab:group/project!567"</code></li>
+        </ul>
+    </li>
+</ol>
+
+<br>
 Developer: Víctor M. Cañada Ojeda
 License: Distributed freely for personal use under the MIT License
 ]]></description>
 
     <change-notes><![CDATA[
-- Initial release of AGENTS.md Generator
-- Supports AI generation via Groq or Gemini API
-- Includes offline template mode
+- Version 1.1.0: Major Core Feature Update.
+- **NEW CORE FEATURE:** Introducing the **Gemini Context Analysis** tab.
+- **IMPROVED:** Deep code analysis and documentation generation using the **Gemini CLI**.
+- **REFACTORED:** Centralized tool window logic to support multi-tool functionality.
+- Renamed the plugin to 'Android AI Context' to reflect its comprehensive functionality.
 ]]></change-notes>
 
     <depends>com.intellij.modules.lang</depends>
     <idea-version since-build="251" />
 
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow anchor="left" factoryClass="canada.victor.agentsgenerator.AgentsGeneratorToolWindow" icon="/icons/agents_icon.svg"
-            id="AgentsGenerator" />
+        <toolWindow anchor="left" factoryClass="canada.victor.agentsgenerator.main.AgentsGeneratorToolWindow" icon="/icons/agents_icon.svg"
+            id="GeminiAIContext" />
+
+        <projectService serviceImplementation="canada.victor.agentsgenerator.cli.AiProjectService"/>
     </extensions>
 
     <actions>
-        <action class="canada.victor.agentsgenerator.AgentsGeneratorAction"
-            description="Generates an AGENTS.md file based on the project configuration / Genera un archivo AGENTS.md con la configuración del proyecto."
-            id="canada.victor.agentsgenerator.AgentsGeneratorAction"
-            text="Generate AGENTS.md / Generar AGENTS.md">
+        <action class="canada.victor.agentsgenerator.main.AgentsGeneratorAction"
+            description="Generates an AGENTS.md file based on the project configuration."
+            id="canada.victor.agentsgenerator.main.AgentsGeneratorAction"
+            text="Generate AGENTS.md">
             <add-to-group anchor="last" group-id="ProjectViewPopupMenu" />
             <add-to-group anchor="last" group-id="EditorPopupMenu" />
             <add-to-group anchor="last" group-id="ToolsMenu" />

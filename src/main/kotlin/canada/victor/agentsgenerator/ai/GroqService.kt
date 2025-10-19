@@ -1,5 +1,6 @@
-package canada.victor.agentsgenerator
+package canada.victor.agentsgenerator.ai
 
+import canada.victor.agentsgenerator.md.PromptBuilder
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
@@ -23,10 +24,12 @@ object GroqService {
     private const val RESPONSE_RECEIVED = "⬅️ Response received from Groq:\n"
     private const val JSON_REQUEST = "➡️ JSON request to Groq:\n"
     private const val API_ERROR = "Groq API error"
-    private const val FILE_SAVED = "✅ AGENTS.md successfully generated in the project root."
+    private const val FILE_SAVED_MESSAGE = "AGENTS.md successfully generated in the project root."
     private const val SUCCESS_TITLE = "Success"
+    private const val SYSTEM_INSTRUCTION = "You are an expert assistant in Android development and architectural documentation. Produce only Markdown content or concise Git commit messages depending on the prompt."
+    private const val GROQ_MODEL = "llama-3.3-70b-versatile"
 
-    // --- Data Classes ---
+    // --- Data Classes for API interaction ---
     @Serializable
     data class Message(val role: String, val content: String)
 
@@ -46,7 +49,20 @@ object GroqService {
     @Serializable
     data class GroqResponse(val choices: List<Choice>)
 
-    // --- Función principal suspend ---
+    /**
+     * Utility function to obfuscate the API key for logging purposes.
+     */
+    private fun obfuscateApiKey(key: String): String {
+        return if (key.length > 8) {
+            "${key.substring(0, 4)}...${key.substring(key.length - 4)}"
+        } else {
+            "***"
+        }
+    }
+
+    /**
+     * Main suspend function to generate the AGENTS.md file content.
+     */
     suspend fun generateAgentsMd(
         project: Project,
         answers: Map<String, String>,
@@ -74,14 +90,49 @@ object GroqService {
                 Messages.showErrorDialog(
                     project,
                     "Error generating AGENTS.md: ${e.message}",
-                    "Error"
+                    "Generation Error"
                 )
             }
             throw e
         }
     }
 
-    // --- Llamada suspend a la API de Groq ---
+    /**
+     * Function to generate a concise Git commit message based on modified files (diffs).
+     * @param files Contains a single element: the detailed prompt with all diffs.
+     */
+    suspend fun generateCommitMessageFromFiles(
+        project: Project,
+        apiKey: String,
+        files: List<String>
+    ): String = withContext(Dispatchers.IO) {
+        try {
+            // The prompt already comes pre-formatted with instructions and diffs.
+            val diffPrompt =
+                files.firstOrNull() ?: throw IllegalArgumentException("Diff prompt is empty.")
+
+            LOG.info("$PROMPT_SENT$diffPrompt")
+
+            val response = callGroqApi(diffPrompt, apiKey)
+
+            LOG.info("$RESPONSE_RECEIVED$response")
+            return@withContext response.trim()
+        } catch (e: Exception) {
+            LOG.error("❌ Error generating commit message: ${e.message}", e)
+            withContext(Dispatchers.Main) {
+                Messages.showErrorDialog(
+                    project,
+                    "Error generating commit message: ${e.message}",
+                    "Commit Message Error"
+                )
+            }
+            throw e
+        }
+    }
+
+    /**
+     * Suspend call to the Groq API to fetch content based on the prompt.
+     */
     private suspend fun callGroqApi(
         prompt: String,
         apiKey: String,
@@ -92,16 +143,14 @@ object GroqService {
             requestMethod = "POST"
             doOutput = true
             setRequestProperty("Content-Type", "application/json")
+            // Pass the API key in the Authorization header.
             setRequestProperty("Authorization", "Bearer $apiKey")
         }
 
         val request = GroqRequest(
-            model = "llama-3.3-70b-versatile",
+            model = GROQ_MODEL,
             messages = listOf(
-                Message(
-                    "system",
-                    "You are an expert assistant in Android development and architectural documentation. Produce only Markdown content for AGENTS.md."
-                ),
+                Message("system", SYSTEM_INSTRUCTION),
                 Message("user", prompt)
             )
         )
@@ -118,6 +167,7 @@ object GroqService {
         if (responseCode != HttpURLConnection.HTTP_OK) {
             val errorMsg = connection.errorStream?.bufferedReader()?.use { it.readText() }
             val fullError = "$API_ERROR ($responseCode): ${errorMsg ?: "No details"}"
+
             LOG.error(fullError)
             logCallback?.invoke("❌ $fullError")
             throw Exception(fullError)
@@ -127,11 +177,14 @@ object GroqService {
         LOG.info("⬅️ Groq JSON response:\n$responseText")
         logCallback?.invoke("⬅️ Groq JSON response:\n$responseText")
 
+        // Parse the JSON response structure to extract the text content
         val response = json.decodeFromString(GroqResponse.serializer(), responseText)
         response.choices.firstOrNull()?.message?.content ?: "Error: empty response"
     }
 
-    // --- Escritura segura del archivo ---
+    /**
+     * Writes the generated Markdown content to AGENTS.md in the project root.
+     */
     private fun writeToFile(
         project: Project,
         content: String,
@@ -141,8 +194,8 @@ object GroqService {
         file.writeText(content)
 
         UIUtil.invokeLaterIfNeeded {
-            Messages.showInfoMessage(project, FILE_SAVED, SUCCESS_TITLE)
-            logCallback?.invoke(FILE_SAVED)
+            Messages.showInfoMessage(project, FILE_SAVED_MESSAGE, SUCCESS_TITLE)
+            logCallback?.invoke("✅ $FILE_SAVED_MESSAGE")
         }
     }
 }

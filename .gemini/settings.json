@@ -1,0 +1,7 @@
+{
+  "general": {
+    "defaultModel": "gemini-2.5-flash",
+    "analyticsEnabled": true
+  },
+  "mcpServers": []
+}

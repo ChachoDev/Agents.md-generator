@@ -1,4 +1,4 @@
-package canada.victor.agentsgenerator
+package canada.victor.agentsgenerator.md
 
 object PromptBuilder {
 
@@ -15,17 +15,18 @@ object PromptBuilder {
     }
 
     fun build(answers: Map<String, String>, technology: String): String {
+        // Build a detailed prompt based on user's answers for the AI model to generate AGENTS.md.
         return """
         🐔🐔 AGENTS.md Generator 🐔🐔
 
-        **Objective:** Generate a comprehensive AGENTS.md file in Markdown for an Android project.
+        **Objective:** Generate a comprehensive AGENTS.md file in Markdown for a **$technology** project.
 
         **Core Instructions:**
-        - The file must reflect best practices in Android development (architecture, design patterns, testing, etc.).
-        - Follow principles like SOLID, KISS, and YAGNI.
-        - All generated code examples must be in Kotlin.
-        - Include sections for architecture, testing strategy, Gradle setup, and handling different API levels.
-        - **Include a section for Version Control (Git) explaining a simplified GitFlow workflow (main, develop, feature/*, fix/* branches).**
+        - The file must reflect best practices in modern application development (architecture, design patterns, testing, etc.).
+        - Follow principles like **SOLID**, **KISS**, and **YAGNI**.
+        - All generated code examples must be in **Kotlin**.
+        - Include detailed sections for architecture, testing strategy, Gradle setup, and state management.
+        - **Include a mandatory section for Version Control (Git) explaining a simplified GitFlow workflow (main, develop, feature/*, fix/* branches).**
         - Use the latest stable versions for all mentioned libraries.
         - Explain key concepts, trade-offs, and potential pitfalls.
 
@@ -42,7 +43,7 @@ object PromptBuilder {
         - **Additional Information:** ${answers[Keys.ADDITIONAL_INFO]}
 
         ---
-        **Final Requirement:** You are an expert assistant in Android development and architectural documentation. Produce only the raw Markdown content for the AGENTS.md file based on the specifications above. Do not include any conversational preamble or explanations about your response.
+        **Final Requirement:** You are an expert assistant in **$technology** development and architectural documentation. Produce only the raw Markdown content for the AGENTS.md file based on the specifications above. Do not include any conversational preamble or explanations about your response.
         """.trimIndent()
     }
 }
